@@ -415,5 +415,21 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Invitation replies. No public reads, edits or deletions.
+    match /weddingReplies/{replyId} {
+      function validReply(d) {
+        return d.keys().hasOnly(['names','attending','count','dietary','stay','received'])
+          && d.names is string && d.names.size() > 0 && d.names.size() <= 200
+          && d.attending is bool && d.count is int
+          && d.dietary is string && d.dietary.size() <= 500
+          && d.stay is bool && d.received == request.time
+          && ((d.attending && d.count >= 1 && d.count <= 20)
+            || (!d.attending && d.count == 0 && !d.stay && d.dietary == ''));
+      }
+      allow create: if request.time < timestamp.date(2027, 1, 30)
+        && replyId.matches('^[a-f0-9]{32}$') && validReply(request.resource.data);
+      allow get, list, delete: if isOwner('2AJSfYdtg5URWHv7HCzpNMmKIlg2');
+    }
+
   }
 }
