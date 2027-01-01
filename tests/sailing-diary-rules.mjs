@@ -24,5 +24,20 @@ try {
  await assertSucceeds(setDoc(doc(owner,path+id),record(id,2,{createdAt,data:{...payload,finish:2,fleet:4}})));
  await assertFails(deleteDoc(doc(owner,path+id)));
  await assertSucceeds(setDoc(doc(owner,path+id),record(id,3,{createdAt,deleted:true,data:null})));
- console.log('Sailing diary security checks passed');
+ const meta={id:'session-test-001',raceNumber:2,series:'Winter',lapPositions:[8,7,6,5,4,3]};
+ const sessionData={...payload,fleet:10,firstMark:9,finish:3,sessionMeta:meta};
+ const sid='session-race-02';
+ await assertSucceeds(setDoc(doc(owner,path+sid),record(sid,1,{data:sessionData})));
+ await assertFails(setDoc(doc(other,path+'session-race-03'),record('session-race-03',1,{data:sessionData})));
+ await assertFails(getDoc(doc(other,path+sid)));
+ await assertFails(setDoc(doc(owner,path+'session-invalid01'),record('session-invalid01',1,{data:{...sessionData,sessionMeta:{...meta,raceNumber:4}}})));
+ await assertFails(setDoc(doc(owner,path+'session-invalid02'),record('session-invalid02',1,{data:{...sessionData,sessionMeta:{...meta,lapPositions:[11,7,6,5,4,3]}}})));
+ await assertFails(setDoc(doc(owner,path+'session-invalid03'),record('session-invalid03',1,{data:{...sessionData,sessionMeta:{...meta,lapPositions:[8,7,6,5,4,'3']}}})));
+ await assertFails(setDoc(doc(owner,path+'session-invalid04'),record('session-invalid04',1,{data:{...sessionData,sessionMeta:{...meta,photo:'bad'}}})));
+ const sessionSnap=await assertSucceeds(getDoc(doc(owner,path+sid)));
+ await assertSucceeds(setDoc(doc(owner,path+sid),record(sid,2,{createdAt:sessionSnap.data().createdAt,data:{...sessionData,sessionMeta:{...meta,lapPositions:[8,null,6,5,4,3]}}})));
+ await assertFails(setDoc(doc(owner,path+sid),record(sid,3,{createdAt:sessionSnap.data().createdAt,data:{...sessionData,sessionMeta:{...meta,series:'x'.repeat(251)}}})));
+ await assertFails(setDoc(doc(owner,path+sid),record(sid,3,{createdAt:sessionSnap.data().createdAt,data:payload})));
+ await assertFails(setDoc(doc(owner,path+sid),record(sid,3,{createdAt:sessionSnap.data().createdAt,data:{...sessionData,sessionMeta:{...meta,raceNumber:1}}})));
+ console.log('Sailing diary security and session metadata checks passed');
 } finally { await test.cleanup(); }
