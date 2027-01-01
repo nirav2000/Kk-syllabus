@@ -438,9 +438,6 @@ service cloud.firestore {
     // Data: validated structured race fields, enums, ratings, bounded JSON metadata
     // strings for weather and device-local audio catalogue. No audio blobs/URLs.
     match /sailingDiary/{uid}/races/{raceId} {
-      function textOk(value, limit) {
-        return value is string && value.size() <= limit;
-      }
       function numberOk(value, maximum) {
         return value == null || (value is number && value >= 0 && value <= maximum);
       }
@@ -463,39 +460,30 @@ service cloud.firestore {
         let names = ['date', 'startTime', 'venue', 'raceName', 'boatClass', 'sailNumber', 'role', 'partner', 'direction', 'windSource', 'resultStatus', 'resultSource', 'rule', 'protest', 'objective', 'objectiveResult', 'nextGoal', 'criterion', 'rigTension', 'mastRake', 'kicker', 'cunningham', 'outhaul', 'jibSetting', 'centreboard', 'setupNotes', 'startTiming', 'startSpeed', 'startAir', 'incident', 'cause', 'notes', 'success', 'wind', 'gust', 'fleet', 'firstMark', 'finish', 'corrected', 'correctedFleet', 'capsizes', 'placesLost', 'conditions', 'mistakes', 'ratings', 'recordCreatedAt', 'recordUpdatedAt', 'audioManifest', 'weatherMeta'];
         return p is map && p.keys().hasOnly(names) && p.keys().hasAll(names)
           && p.date is string && p.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-          && textOk(p.startTime, 5)
+          && (p.startTime is string && p.startTime.size() <= 5)
           && (p.startTime == '' || p.startTime.matches('^[0-9]{2}:[0-9]{2}$'))
-          && textOk(p.venue, 250)
-          && textOk(p.raceName, 250)
-          && textOk(p.boatClass, 250)
-          && textOk(p.sailNumber, 250)
-          && textOk(p.role, 250)
-          && textOk(p.partner, 250)
-          && textOk(p.direction, 250)
-          && textOk(p.windSource, 250)
-          && textOk(p.resultStatus, 250)
-          && textOk(p.resultSource, 250)
-          && textOk(p.rule, 250)
-          && textOk(p.protest, 250)
-          && textOk(p.objective, 250)
-          && textOk(p.objectiveResult, 250)
-          && textOk(p.nextGoal, 250)
-          && textOk(p.criterion, 250)
-          && textOk(p.rigTension, 250)
-          && textOk(p.mastRake, 250)
-          && textOk(p.kicker, 250)
-          && textOk(p.cunningham, 250)
-          && textOk(p.outhaul, 250)
-          && textOk(p.jibSetting, 250)
-          && textOk(p.centreboard, 250)
-          && textOk(p.setupNotes, 250)
-          && textOk(p.startTiming, 250)
-          && textOk(p.startSpeed, 250)
-          && textOk(p.startAir, 250)
-          && textOk(p.incident, 4000)
-          && textOk(p.cause, 4000)
-          && textOk(p.notes, 4000)
-          && textOk(p.success, 4000)
+          && (p.venue is string && p.venue.size() <= 250)
+          && (p.raceName is string && p.raceName.size() <= 250)
+          && (p.boatClass is string && p.boatClass.size() <= 250)
+          && (p.sailNumber is string && p.sailNumber.size() <= 250)
+          && p.partner is string
+          && p.rule is string
+          && p.protest is string
+          && p.objective is string
+          && p.nextGoal is string
+          && p.criterion is string
+          && p.rigTension is string
+          && p.mastRake is string
+          && p.kicker is string
+          && p.cunningham is string
+          && p.outhaul is string
+          && p.jibSetting is string
+          && p.centreboard is string
+          && p.setupNotes is string
+          && (p.incident is string && p.incident.size() <= 4000)
+          && (p.cause is string && p.cause.size() <= 4000)
+          && (p.notes is string && p.notes.size() <= 4000)
+          && (p.success is string && p.success.size() <= 4000)
           && p.role in ['', 'Helm', 'Crew', 'Solo']
           && p.direction in ['', 'N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Variable']
           && p.windSource in ['', 'On-water estimate', 'Station observation', 'Model estimate']
@@ -519,8 +507,8 @@ service cloud.firestore {
           && p.mistakes.hasOnly(['No issues','Late start','Early start / OCS','Slow at gun','Dirty air / boxed in','Wrong end','Missed wind shift','Overstood layline','Excessive heel','Poor sail trim','Slow tack / gybe','Wide mark rounding','Rules uncertainty','Communication','Capsize','Equipment issue','Other'])
           && (!p.mistakes.hasAny(['No issues']) || p.mistakes.size() == 1)
           && validRatings(p.ratings)
-          && textOk(p.recordCreatedAt, 30) && textOk(p.recordUpdatedAt, 30)
-          && textOk(p.audioManifest, 25000) && textOk(p.weatherMeta, 2000);
+          && (p.recordCreatedAt is string && p.recordCreatedAt.size() <= 30) && (p.recordUpdatedAt is string && p.recordUpdatedAt.size() <= 30)
+          && (p.audioManifest is string && p.audioManifest.size() <= 25000) && (p.weatherMeta is string && p.weatherMeta.size() <= 2000);
       }
       function validRace(d) {
         let names = ['app','schema','ownerUid','id','revision','clientVersion','createdAt','updatedAt','deleted','data'];
